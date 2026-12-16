@@ -1,1 +1,7 @@
 # Word Ladder: chat log
+
+## 2026-12-16 — built from scratch (builder)
+- Brief: `manager-data/briefs/word-ladder-brief-2026-12-16.md` (+ the 12-15 wave brief). Reference: Same Word (look, online kit wiring with Find players), Yacht (structure, PWA, tests).
+- Word lists: first tried 12dicts 2+2+3frq for "common" words, dropped it because it depends on AGID (extra licence terms); 2of5core (public domain) instead. ENABLE alone made "best possible" lean on odd words (DORR, AALS), so pairs now need a shortest ladder through 2of12 words. Blocked HEIL after it showed up in a shortest path.
+- Build 1 live (683fb47): rules, lists, one phone, online. Build 2: result buttons styled, lobby chips, tests (unit, mutation, local UI both widths, two phones on real Firestore, PWA 18/18).
+- Left for Tim: name, best shown before start, undo rule, sizes, online 2 only, achievements, icon (progress.md).

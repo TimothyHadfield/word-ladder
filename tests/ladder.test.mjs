@@ -32,6 +32,7 @@ test("one-letter check and move problems", () => {
   assert.equal(L.oneLetter("cold", "card"), false);
   assert.equal(L.oneLetter("cold", "cold"), false);
   assert.equal(L.oneLetter("cold", "colds"), false);
+  assert.equal(L.oneLetter("cold", "cords"), false, "a longer word is never one letter away");
   assert.equal(L.moveProblem("cold", "cord"), null);
   assert.equal(L.moveProblem("cold", "CORD"), null);
   assert.equal(L.moveProblem("cold", "card"), "Change only one letter.");

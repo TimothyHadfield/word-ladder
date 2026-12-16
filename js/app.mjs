@@ -287,7 +287,7 @@ function renderGame(fresh) {
   if (p.won) {
     const st = stars(p.moves, p.best);
     controls = `<div class="result">
-      <div class="big">You: ${p.moves} · Best possible: ${p.best}</div>
+      <div class="score">You: ${p.moves} · Best possible: ${p.best}</div>
       <div class="stars" aria-label="${st} of 3 stars">${"★".repeat(st)}<span class="off">${"★".repeat(3 - st)}</span></div>
       ${showPath && p.path ? `<div class="ladder" style="flex:none;width:100%">${p.path.map((w, k) => `<div class="lrow path"><span class="n">${k === 0 ? "" : k}</span>${tilesHTML(w, k ? [...w].findIndex((c, i) => c !== p.path[k - 1][i]) : -1)}<span></span></div>`).join("")}</div>`
         : `<button class="btn small" data-act="path">Show a shortest path</button>`}

@@ -139,7 +139,7 @@ nav.tabs .brand { display: none; }
 .kb.off { opacity: .45; pointer-events: none; }
 .wait { text-align: center; color: var(--muted); font-weight: 650; min-height: 20px; }
 .result { display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
-.result .big { font-size: 20px; font-weight: 850; color: var(--good); }
+.result .score { font-size: 20px; font-weight: 850; color: var(--good); }
 .stars { font-size: 26px; letter-spacing: .1em; color: var(--accent-warm); line-height: 1; }
 .stars .off { color: #3a4258; }
 .result .cover { width: 100%; }
@@ -176,4 +176,8 @@ nav.tabs .brand { display: none; }
 .bsheet ul { margin: 0; padding-left: 18px; font-size: 14px; display: flex; flex-direction: column; gap: 3px; }
 .net-code { font-size: 44px; font-weight: 900; letter-spacing: .16em; text-align: center; color: var(--accent-warm); font-variant-numeric: tabular-nums; }
 .net-people { display: flex; flex-wrap: wrap; gap: 5px; }
+.pchip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--line); font-size: 13px; max-width: 100%; }
+.pchip span { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pchip i { font-style: normal; width: 9px; height: 9px; border-radius: 50%; background: #3a4258; flex: none; }
+.pchip.me { border-color: var(--accent-warm); }
 @media (min-width: 900px) { .sheet-back { align-items: center; } .bsheet { border-radius: 16px; max-width: 460px; } }
