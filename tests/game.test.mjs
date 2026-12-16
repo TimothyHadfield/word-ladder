@@ -2,7 +2,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { game } from "../js/game.mjs";
-import { seededRng, shortestPath } from "../js/ladder.mjs";
+import { seededRng, shortestPath, oneLetter, fewestMoves } from "../js/ladder.mjs";
+import * as LD from "../js/ladder.mjs";
+const dailyStreak = (...a) => (LD.dailyStreak ? LD.dailyStreak(...a) : NaN);
 
 const two = [{ kind: "human", name: "Ana" }, { kind: "human", name: "Ben" }];
 const play = (s, seat, a) => game.apply(JSON.parse(JSON.stringify(s)), seat, a, seededRng("t"));
@@ -22,6 +24,40 @@ test("one player: moves, undo, win against the best possible", () => {
   assert.deepEqual(s.ladder.map((r) => r.at), [-1, 2, 1, 0, 3], "the changed letter of each row");
   assert.deepEqual(game.publicView(s).path, ["cold", "cord", "card", "ward", "warm"]);
   assert.throws(() => play(s, 0, { t: "move", w: "worm" }), /finished/);
+});
+
+test("hint: shows the next word on a shortest ladder, counts once per word, never moves or passes the turn", () => {
+  let s = game.setup(2, { level: "custom", start: "cold", goal: "warm" }, seededRng("a"), two);
+  s = play(s, 0, { t: "hint" });
+  const h = s.hint;
+  assert.equal(h.from, "cold"); assert.ok(oneLetter("cold", h.w), "one letter away: " + h.w);
+  assert.equal(fewestMoves(h.w, "warm"), 3, "the hinted word is on a shortest ladder (3 left from " + h.w + ")");
+  assert.equal(s.hints, 1); assert.equal(s.moves, 0, "a hint is not a move"); assert.deepEqual(game.toAct(s), [0], "and doesn't pass the turn");
+  s = play(s, 0, { t: "hint" });
+  assert.equal(s.hints, 1, "asking again for the same word costs nothing more");
+  assert.deepEqual(game.publicView(s).hint, h); assert.equal(game.publicView(s).hints, 1);
+  s = play(s, 0, { t: "move", w: "bold" });
+  assert.equal(s.hint, null, "a move clears the hint");
+  s = play(s, 1, { t: "hint" });
+  assert.equal(s.hint.from, "bold"); assert.equal(s.hints, 2);
+  s = play(s, 1, { t: "undo" });
+  assert.equal(s.hint, null, "undo clears it too");
+  for (const w of ["cord", "card", "ward", "warm"]) s = play(s, s.people[s.turn % 2], { t: "move", w });
+  assert.equal(s.won, true);
+  assert.throws(() => play(s, 0, { t: "hint" }), /./);
+  s = play(s, 0, { t: "again", g: s.gameNo });
+  assert.equal(s.hints, 0, "a new puzzle starts with no hints"); assert.equal(s.hint, null);
+});
+
+test("daily streak: days in a row up to today (or yesterday, until today is played)", () => {
+  assert.equal(dailyStreak(["2026-12-14", "2026-12-15", "2026-12-16"], "2026-12-16"), 3);
+  assert.equal(dailyStreak(["2026-12-14", "2026-12-15"], "2026-12-16"), 2, "still alive today");
+  assert.equal(dailyStreak(["2026-12-13", "2026-12-15", "2026-12-16"], "2026-12-16"), 2, "a gap ends it");
+  assert.equal(dailyStreak(["2026-12-14"], "2026-12-16"), 0, "missed yesterday");
+  assert.equal(dailyStreak(["2026-11-30", "2026-12-01"], "2026-12-01"), 2, "across a month");
+  assert.equal(dailyStreak(["2025-12-31", "2026-01-01"], "2026-01-01"), 2, "across a year");
+  assert.equal(dailyStreak(["2026-03-07", "2026-03-08", "2026-03-09"], "2026-03-09"), 3, "across the spring clock change");
+  assert.equal(dailyStreak([], "2026-12-16"), 0);
 });
 
 test("bad moves are refused with the reason and change nothing", () => {

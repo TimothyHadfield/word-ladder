@@ -26,7 +26,7 @@ function newPuzzle(s, o, rng) {
   }
   const path = shortestPath(start, goal);
   Object.assign(s, { start, goal, level, day: o.day || null, best: path.length - 1, path,
-    ladder: [{ w: start, by: -1, at: -1 }], moves: 0, undos: 0, won: false, skip: [] });
+    ladder: [{ w: start, by: -1, at: -1 }], moves: 0, undos: 0, won: false, skip: [], hints: 0, hint: null });
 }
 
 export const game = {
@@ -67,13 +67,21 @@ export const game = {
       const why = moveProblem(from, w);
       if (why) throw new Error(why);
       s.ladder.push({ w, by: seat, at: [...w].findIndex((c, i) => c !== from[i]) });
-      s.moves++; s.turn++;
+      s.moves++; s.turn++; s.hint = null;
       if (w === s.goal) { s.won = true; s.wins++; }
       return s;
     }
     if (a.t === "undo") {
       if (s.ladder.length < 2) throw new Error("Nothing to undo.");
-      s.ladder.pop(); s.undos++;
+      s.ladder.pop(); s.undos++; s.hint = null;
+      return s;
+    }
+    if (a.t === "hint") {                       // the next word on a shortest ladder from here; free to repeat
+      const from = s.ladder[s.ladder.length - 1].w;
+      if (s.hint && s.hint.from === from) return s;
+      const p = shortestPath(from, s.goal);
+      if (!p || p.length < 2) throw new Error("No hint here.");
+      s.hint = { from, w: p[1] }; s.hints = (s.hints || 0) + 1;
       return s;
     }
     throw new Error("That move isn't allowed now.");
@@ -83,6 +91,7 @@ export const game = {
   publicView(s) {
     return { n: s.n, names: s.names, people: s.people, turn: s.turn, start: s.start, goal: s.goal, level: s.level, day: s.day,
       best: s.best, ladder: s.ladder, moves: s.moves, undos: s.undos, won: s.won, gameNo: s.gameNo, wins: s.wins,
+      hints: s.hints || 0, hint: s.hint || null,
       path: s.won ? s.path : null, toMove: s.won ? -1 : s.people[s.turn % s.people.length] };
   },
   privateView() { return {}; },

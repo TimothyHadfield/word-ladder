@@ -17,7 +17,7 @@ for (const engine of ["webkit", "chromium"]) {
   const phone = engine === "webkit";
   const ctx = await b.newContext(phone ? { ...pw.devices["iPhone 15"], viewport: { width: 393, height: 659 } } : { viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage(), errs = [];
-  page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
+  page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => { if (m.type() === "error") errs.push(m.text() + " " + ((m.location() || {}).url || "")); });
   const shot = (n) => (out ? page.screenshot({ path: path.join(out, `${engine}-${n}.png`) }) : null);
   const tag = phone ? "phone: " : "laptop: ";
   try {
@@ -74,9 +74,23 @@ for (const engine of ["webkit", "chromium"]) {
       await tap(page, 2, "t");
       ok(await page.evaluate(() => [...document.querySelectorAll(".lrow .who")].map((e) => e.className).join(",") === "who p0,who p1"), tag + "each row shows who moved");
       await shot("5-two");
-      await tap(page, 0, "h");
-      ok(/You: 3 · Best possible: 3/.test(await page.textContent(".result")), tag + "together in 3 = best possible");
-      await shot("6-two-win");
+      await page.click("[data-act=hint]"); await page.waitForTimeout(60);
+      ok(/Hint: try HATE/.test(await page.textContent(".say-err")) && (await page.getAttribute(".slot.hint", "data-slot")) === "0" && (await page.textContent(".key.hint")) === "h", tag + "Hint lights slot 1 and the H key: try HATE");
+      ok(/Moves\s*2/.test(await page.textContent(".rnd")) && /Ana's turn/.test(await page.textContent(".phase")), tag + "a hint is not a move and keeps the turn");
+      await shot("5b-hint");
+      await page.click(`[data-key="h"]`); await page.waitForSelector(".result");
+      ok(!!(await page.$(".ladder.cascade")) && !!(await page.$(".result.anim")), tag + "a fresh finish lights the ladder row by row");
+      await page.waitForTimeout(250); await shot("6a-cascade");
+      ok(/You: 3 · Best possible: 3 · 1 hint/.test(await page.textContent(".result")), tag + "together in 3 = best possible, 1 hint shown");
+      ok(await page.evaluate(() => document.querySelector(".stars").getAttribute("aria-label") === "2 of 3 stars"), tag + "a hinted ladder gets 2 stars, not 3");
+      await page.waitForTimeout(1500); await shot("6-two-win");
+      // daily streak on the home screen
+      await page.click("#tabs [data-tab=settings]"); await page.click("#v-settings [data-act=quit]");
+      await page.evaluate(() => { const p = (n) => String(n).padStart(2, "0"), d = (k) => { const x = new Date(); x.setDate(x.getDate() - k); return x.getFullYear() + "-" + p(x.getMonth() + 1) + "-" + p(x.getDate()); };
+        localStorage.setItem("wordladder:daily", JSON.stringify({ [d(1)]: { moves: 6, best: 5 }, [d(2)]: { moves: 5, best: 5 } })); });
+      await page.click("[data-level=daily]");
+      ok(/Same pair for everyone today · 2-day streak/.test(await page.textContent("#check")), tag + "home shows a 2-day daily streak");
+      await shot("7-streak");
     } else {
       await page.click("[data-level=custom]");
       await page.fill("#from", "lead"); await page.fill("#to", "gold");

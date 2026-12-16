@@ -1,7 +1,7 @@
 # Word Ladder: progress
 
 ## START HERE
-Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-ladder-brief-2026-12-16.md` (+ the 12-15 wave brief). **Live, build 2** (Settings shows "Build 2").
+Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-ladder-brief-2026-12-16.md` (+ the 12-15 wave brief). Polished the same night from `manager-data/briefs/minigames-polish-brief-2026-12-16.md` (review: `docs/review-2026-12-16.md`). **Live, build 3** (Settings shows "Build 3").
 
 - Live: https://timothyhadfield.github.io/word-ladder/ (repo TimothyHadfield/word-ladder, Pages from main / root)
 - Tim's words: `direction.md`. File map and rules: `CLAUDE.md`. Word list sources and licences: `README.md`.
@@ -13,6 +13,7 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-lad
 - **Puzzles**: Daily, Easy (4 moves at best), Medium (5), Hard (6-7), Yours (type From/To; the home screen says "Best possible: N moves" or why not: not a word, same word, no ladder joins them).
 - **Players**: 1 player; 2 together on one phone (take turns, shared ladder and move count, a coloured dot per row shows who moved); **online co-op** with the `_online` kit (gameId `word-ladder`, 2 seats, "Find players" + 2-digit codes, turn timeout off). Host picks the puzzle before making the room; the lobby shows it.
 - **Table**: ladder (each row, the changed letter marked amber, the goal row dashed with matching letters green), the current word as 4 big slots (tap one, then a key; the first letter that differs from the goal is pre-selected), on-screen keyboard with Undo; laptop: type letters, arrows pick the slot, Backspace undoes. A refused move shakes and says why ("XARD isn't in the word list."). Finish: "You: 6 · Best possible: 4", stars, "Show a shortest path", Next puzzle (same size; Daily and typed pairs go on with Medium) / Done.
+- **Build 3 polish**: (1) **Hint** key (replaced the keyboard's duplicate "?"): action `{t:"hint"}` stores `hint {from, w}` = the next word on a shortest ladder, `hints` counts once per word; not a move, keeps the turn; cleared by a move or undo; online both phones see it. A hinted ladder gets at most 2 stars (`starsOf` in app.mjs) and the result says "· 1 hint"; "Shortest way" needs no hints. (2) **Finish cascade**: the whole ladder turns green row by row, then the stars pop in one at a time (only on a live win, ~3 s window). (3) **Daily streak** (`dailyStreak` in ladder.mjs, from the `wordladder:daily` days): "· N-day streak" on home, "Daily streak: N days" on a Daily result; alive until today ends.
 - Game log (`_profile`, game id `word-ladder`, co-op `par: false`, score = moves, low is good, Daily marked), 3 achievements, PWA kit (offline, update pill), sound kit. House look from Same Word / Yacht.
 
 ## Checks run (2026-12-16)
@@ -36,10 +37,11 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-lad
 5. Online is 2 players only (his "1 or 2 player"); one phone is 1 or 2.
 6. No challenge-game switch (co-op puzzle, like Same Word). Achievements: "First climb", "Shortest way", "Long ladder".
 7. Icon: amber ladder with a blue letter tile on navy.
+8. (build 3) Hint: shows the whole next word (slot + key + "try HATE"), unlimited, caps the ladder at 2 stars.
+9. (build 3) The keyboard's "?" key became "Hint" (How to play stays on the top bar "?").
 
 ## Ideas (not built)
 - 3- and 5-letter modes (the rules take any length except `LEN = 4` and the 4-letter word file; needs new lists and tests).
-- A hint button.
 
 ## Standing instructions
 - Kit files are unchanged copies (list in CLAUDE.md).

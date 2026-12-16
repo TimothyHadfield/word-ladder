@@ -161,7 +161,17 @@ nav.tabs .brand { display: none; }
   .topbar { grid-area: top; } .ladder { grid-area: ladder; min-height: 0; } .controls { grid-area: controls; gap: 5px; }
   .slot { width: 46px; height: 46px; font-size: 24px; } .key { height: 36px; }
 }
-@media (prefers-reduced-motion: reduce) { .lrow.new .tile.ch, .edit.shake { animation: none; } }
+/* hint: the letter to change and the key to press glow blue */
+.slot.hint { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(110,168,254,.25); animation: glow 1.4s ease-in-out infinite; }
+.key.hint { background: rgba(110,168,254,.25); border-color: var(--accent); color: #fff; }
+.hint-line { color: var(--accent); font-weight: 650; }
+@keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(110,168,254,.12); } }
+/* a finish: the ladder lights up green row by row, then the stars land one at a time */
+.ladder.cascade .lrow.lit .tile { animation: lit .35s ease-out both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes lit { 0% { background: var(--bg-soft); border-color: var(--line); color: var(--text); transform: scale(1); } 55% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.stars span { display: inline-block; }
+.result.anim .stars span { animation: pop .4s ease-out both; animation-delay: calc(var(--t0) + var(--s) * var(--sm)); }
+@media (prefers-reduced-motion: reduce) { .lrow.new .tile.ch, .edit.shake, .slot.hint, .ladder.cascade .lrow.lit .tile, .result.anim .stars span { animation: none; } }
 /* ------------------------------------------------ pages (Settings) */
 .page { width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; overflow-y: auto; }
 .settings { gap: 10px; max-width: 560px; }

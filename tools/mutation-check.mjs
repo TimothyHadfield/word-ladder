@@ -35,7 +35,7 @@ for (const [file, from, to, what] of M) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wl-mut-"));
   for (const d of ["js", "tests"]) fs.cpSync(path.join(root, d), path.join(tmp, d), { recursive: true });
   fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
-  const f = path.join(tmp, file), src = fs.readFileSync(f, "utf8");
+  const f = path.join(tmp, file), src = fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");   // Windows checkouts have CRLF
   if (!src.includes(from)) { console.log("MISSING  " + what); fs.rmSync(tmp, { recursive: true, force: true }); continue; }
   fs.writeFileSync(f, src.replace(from, to));
   const r = spawnSync(process.execPath, ["--test", "tests/ladder.test.mjs", "tests/game.test.mjs"], { cwd: tmp, encoding: "utf8" });

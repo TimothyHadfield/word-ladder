@@ -2,7 +2,7 @@
 // The rules live in ladder.mjs and game.mjs; the online room is the shared kit js/online.js,
 // loaded only when someone opens a room or comes back to one.
 import { game } from "./game.mjs";
-import { clean, moveProblem, checkPair, dailyPair, localDay, stars, LEVEL_NAMES, LEN } from "./ladder.mjs";
+import { clean, moveProblem, checkPair, dailyPair, localDay, stars, dailyStreak, LEVEL_NAMES, LEN } from "./ladder.mjs";
 
 const FX = window.FX, Profile = window.Profile;
 const ONLINE_URL = "./online.js?v=9e5f984d";   // node _online/tools/stamp.mjs
@@ -26,10 +26,12 @@ settings.players = settings.players === 2 ? 2 : 1;
 if (!Array.isArray(settings.names)) settings.names = [];
 const saveSettings = () => store.set("wordladder:settings", settings);
 const dailyDone = (day) => (store.get("wordladder:daily", {}) || {})[day] || null;
+const streakNow = () => dailyStreak(Object.keys(store.get("wordladder:daily", {}) || {}), localDay());
+const starsOf = (p) => Math.min(stars(p.moves, p.best), p.hints ? 2 : 3);   // a hinted ladder tops out at 2 stars
 
 // ------------------------------------------------------------------ state
 // L = the game on this phone { s, gid, mode: solo|friends }; NET = the online room (kit) and its last snapshot.
-let L = null, tab = "play", home = "home", sel = 0, err = "", showPath = false, shake = false, lastWon = "";
+let L = null, tab = "play", home = "home", sel = 0, err = "", showPath = false, shake = false, lastWon = "", winAt = 0, hintSeen = "";
 const NET = { room: null, loading: null, snap: null, busy: false, msg: "" };
 const saveLocal = () => { if (L) store.set("wordladder:game", L); };
 const netOn = () => !!(NET.snap && ["lobby", "joining", "playing", "finished"].includes(NET.snap.status));
@@ -156,7 +158,7 @@ function recordWin(v) {
   try {
     Profile.begin({ key, slot: slotOf(v), mode: v.mode, players: p.people.length, seat: null, variant: variantOf(p), daily: p.level === "daily", challenge: false });
     Profile.recordResult({ mode: v.mode, won: true, score: p.moves, daily: p.level === "daily",
-      extra: { moves: p.moves, best: p.best, level: p.level, players: p.people.length },
+      extra: { moves: p.moves, best: p.best, level: p.level, players: p.people.length, hints: p.hints || 0 },
       log: { slot: slotOf(v), players: p.people.length, rounds: p.moves, score: p.moves, variant: variantOf(p) } });
   } catch (e) { /* ignore */ }
 }
@@ -167,8 +169,17 @@ function checkWin(v) {
   if (lastWon === k) return;
   const live = lastWon === "";
   lastWon = k; recordWin(v);
-  if (live) { FX && FX.play("ding"); setTimeout(() => FX && FX.celebrate({ kind: "win" }), 150); }
+  if (live) {   // the ladder lights up row by row, then the stars land one at a time
+    winAt = Date.now();
+    const rows = v.p.ladder.length, st = starsOf(v.p), t0 = cascadeMs(rows);
+    FX && FX.play("ding"); setTimeout(() => FX && FX.celebrate({ kind: "win" }), 150);
+    if (motionOn()) for (let i = 0; i < st; i++) setTimeout(() => FX && FX.play("pop"), t0 + i * STAR_MS);
+  }
 }
+const motionOn = () => !FX || FX.settings.animations !== false;
+const ROW_MS = 70, STAR_MS = 260;
+const cascadeMs = (rows) => (motionOn() ? Math.min(rows, 12) * ROW_MS + 200 : 0);
+const winFresh = () => motionOn() && Date.now() - winAt < 3000;
 
 // ------------------------------------------------------------------ moves
 async function tryLetter(ch) {
@@ -192,6 +203,13 @@ function undo() {
   try { L.s = game.apply(L.s, v.p.toMove, { t: "undo" }, Math.random); } catch (e) { return; }
   FX && FX.play("cardFlip"); saveLocal(); renderGame();
 }
+function hint() {
+  const v = view(); if (!v || !myTurn(v)) return;
+  err = ""; FX && FX.play("tick");
+  if (v.mode === "online") { netAct({ t: "hint" }); return; }
+  try { L.s = game.apply(L.s, v.p.toMove, { t: "hint" }, Math.random); } catch (e) { err = e.message; renderGame(); return; }
+  saveLocal(); renderGame();
+}
 function nextPuzzle() {
   const v = view(); if (!v || !v.p.won) return;
   showPath = false; err = "";
@@ -204,8 +222,8 @@ function nextPuzzle() {
 const segHTML = (key, opts, cur) => `<div class="seg" role="group">${opts.map(([id, label]) => `<button data-${key}="${id}" aria-pressed="${id === cur}">${label}</button>`).join("")}</div>`;
 function checkLine() {
   if (settings.level === "daily") {
-    const d = dailyDone(localDay());
-    return d ? `<span class="good">Today: done in ${plural(d.moves, "move")} (best possible ${d.best})</span>` : `<span class="muted">Same pair for everyone today</span>`;
+    const d = dailyDone(localDay()), n = streakNow(), streak = n > 1 ? ` · ${n}-day streak` : "";
+    return d ? `<span class="good">Today: done in ${plural(d.moves, "move")} (best possible ${d.best})${streak}</span>` : `<span class="muted">Same pair for everyone today${streak}</span>`;
   }
   if (settings.level !== "custom") return `<span class="muted">${{ easy: "4 moves", medium: "5 moves", hard: "6–7 moves" }[settings.level]} at best</span>`;
   if (clean(settings.from).length < LEN || clean(settings.to).length < LEN) return `<span class="muted">Type two ${LEN}-letter words</span>`;
@@ -266,10 +284,10 @@ function renderOnlineHome() {
 
 // ------------------------------------------------------------------ the table
 const tilesHTML = (w, at, cls) => `<div class="tiles">${[...w].map((c, i) => `<span class="tile${i === at ? " ch" : ""}${cls ? cls(i) : ""}">${esc(c)}</span>`).join("")}</div>`;
-function ladderHTML(p, two, fresh) {
+function ladderHTML(p, two, fresh, cascade) {
   const rows = p.ladder.map((r, k) => {
-    const won = p.won && k === p.ladder.length - 1;
-    return `<div class="lrow${won ? " won" : ""}${fresh && k === p.ladder.length - 1 && k > 0 ? " new" : ""}"><span class="n">${k === 0 ? "Start" : k}</span>${tilesHTML(r.w, r.at)}${two && r.by >= 0 ? `<span class="who p${p.people.indexOf(r.by)}" title="${esc(p.names[r.by])}"></span>` : "<span></span>"}</div>`;
+    const won = p.won;   // the whole finished ladder turns green (row by row when it just happened)
+    return `<div class="lrow${won ? " won" : ""}${cascade ? " lit" : ""}${fresh && k === p.ladder.length - 1 && k > 0 ? " new" : ""}" style="--i:${Math.min(k, 12)}"><span class="n">${k === 0 ? "Start" : k}</span>${tilesHTML(r.w, r.at)}${two && r.by >= 0 ? `<span class="who p${p.people.indexOf(r.by)}" title="${esc(p.names[r.by])}"></span>` : "<span></span>"}</div>`;
   }).join("");
   const cur = current(p);
   const goal = p.won ? "" : `<div class="lrow goal"><span class="n">Goal</span>${tilesHTML(p.goal, -1, (i) => (cur[i] === p.goal[i] ? " hit" : ""))}<span></span></div>`;
@@ -284,25 +302,32 @@ function renderGame(fresh) {
   const turnName = p.toMove >= 0 ? p.names[p.toMove] : "";
   const phase = p.won ? "Done!" : v.mode === "online" ? (p.toMove === v.me ? "Your turn" : turnName + "'s turn") : two ? turnName + "'s turn" : variantOf(p);
   let controls;
+  const fresh2 = p.won && winFresh();
   if (p.won) {
-    const st = stars(p.moves, p.best);
-    controls = `<div class="result">
-      <div class="score">You: ${p.moves} · Best possible: ${p.best}</div>
-      <div class="stars" aria-label="${st} of 3 stars">${"★".repeat(st)}<span class="off">${"★".repeat(3 - st)}</span></div>
+    const st = starsOf(p), t0 = cascadeMs(p.ladder.length);
+    const daily = p.level === "daily" && p.day === localDay() ? streakNow() : 0;
+    controls = `<div class="result${fresh2 ? " anim" : ""}" style="--t0:${t0}ms;--sm:${STAR_MS}ms">
+      <div class="score">You: ${p.moves} · Best possible: ${p.best}${p.hints ? ` · ${plural(p.hints, "hint")}` : ""}</div>
+      <div class="stars" aria-label="${st} of 3 stars">${[0, 1, 2].map((i) => `<span class="${i < st ? "on" : "off"}" style="--s:${i}">★</span>`).join("")}</div>
+      ${daily ? `<div class="muted small">Daily streak: ${plural(daily, "day")}</div>` : ""}
       ${showPath && p.path ? `<div class="ladder" style="flex:none;width:100%">${p.path.map((w, k) => `<div class="lrow path"><span class="n">${k === 0 ? "" : k}</span>${tilesHTML(w, k ? [...w].findIndex((c, i) => c !== p.path[k - 1][i]) : -1)}<span></span></div>`).join("")}</div>`
         : `<button class="btn small" data-act="path">Show a shortest path</button>`}
       <div class="cover"><button class="btn big warm" data-act="again">Next puzzle<span class="sub">${esc(LEVEL_NAMES[p.level in { easy: 1, medium: 1, hard: 1 } ? p.level : "medium"])}</span></button><button class="btn big" data-act="${v.mode === "online" ? "netleave" : "quit"}">Done</button></div>
     </div>`;
   } else {
     const mine = myTurn(v);
-    controls = `<div class="edit${shake ? " shake" : ""}" role="group" aria-label="Your word: tap a letter to change">${[...cur].map((c, i) => `<button class="slot${i === sel ? " sel" : ""}${c === p.goal[i] ? " ok" : ""}" data-slot="${i}" aria-label="Letter ${i + 1}: ${UP(c)}">${esc(c)}</button>`).join("")}</div>
-      <div class="say-err" role="alert">${esc(err)}</div>
+    // a hint (the next word on a shortest ladder) lights the letter to change and the key to press
+    const h = p.hint && p.hint.from === cur ? p.hint : null, hAt = h ? [...h.w].findIndex((c, i) => c !== cur[i]) : -1, hCh = h ? h.w[hAt] : "";
+    if (h) { const hk = v.key + ":" + p.gameNo + ":" + h.from; if (hintSeen !== hk) { hintSeen = hk; sel = hAt; } }
+    const line = err ? esc(err) : h ? `<span class="hint-line">Hint: try ${esc(UP(h.w))}</span>` : "";
+    controls = `<div class="edit${shake ? " shake" : ""}" role="group" aria-label="Your word: tap a letter to change">${[...cur].map((c, i) => `<button class="slot${i === sel ? " sel" : ""}${c === p.goal[i] ? " ok" : ""}${i === hAt ? " hint" : ""}" data-slot="${i}" aria-label="Letter ${i + 1}: ${UP(c)}">${esc(c)}</button>`).join("")}</div>
+      <div class="say-err" role="alert">${line}</div>
       ${mine ? "" : `<div class="wait">Waiting for ${esc(turnName)}…</div>`}
-      <div class="kb${mine ? "" : " off"}">${KEYS.map((row, r) => `<div class="kr">${r === 2 ? `<button class="key wide" data-act="undo" ${p.ladder.length < 2 ? "disabled" : ""}>Undo</button>` : ""}${[...row].map((ch) => `<button class="key" data-key="${ch}" ${ch === cur[sel] ? "disabled" : ""}>${ch}</button>`).join("")}${r === 2 ? `<button class="key wide" data-act="rules" aria-label="How to play">?</button>` : ""}</div>`).join("")}</div>`;
+      <div class="kb${mine ? "" : " off"}">${KEYS.map((row, r) => `<div class="kr">${r === 2 ? `<button class="key wide" data-act="undo" ${p.ladder.length < 2 ? "disabled" : ""}>Undo</button>` : ""}${[...row].map((ch) => `<button class="key${h && ch === hCh && sel === hAt ? " hint" : ""}" data-key="${ch}" ${ch === cur[sel] ? "disabled" : ""}>${ch}</button>`).join("")}${r === 2 ? `<button class="key wide" data-act="hint" aria-label="Hint: show the next word">Hint</button>` : ""}</div>`).join("")}</div>`;
   }
   $("#v-play").innerHTML = `<div class="game">
     <div class="topbar"><span class="rnd">Moves<b>${p.moves}</b></span><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<span class="need" title="The fewest moves possible">Best ${p.best}</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
-    <div class="ladder" id="ladder">${ladderHTML(p, two, fresh)}</div>
+    <div class="ladder${fresh2 ? " cascade" : ""}" id="ladder">${ladderHTML(p, two, fresh, fresh2)}</div>
     <div class="controls">${controls}</div>
   </div>`;
   const lad = $("#ladder"); if (lad) lad.scrollTop = lad.scrollHeight;
@@ -344,7 +369,7 @@ function openRules() {
     <p>Get from the start word to the goal word. Each move changes one letter, and every step must be a real word.</p>
     <p>COLD → CORD → CARD → WARD → WARM: 4 moves.</p>
     <h4>Changing a letter</h4><p>Tap a letter of your word, then a key. On a laptop: type a letter; arrows pick the slot, Backspace undoes.</p>
-    <h4>Score</h4><ul><li>Moves counts every letter change, also ones you undo. Undo itself is free.</li><li>"Best possible" is the fewest moves; ★★★ = you matched it, ★★ = up to 2 more.</li><li>When you finish you can see a shortest ladder.</li></ul>
+    <h4>Score</h4><ul><li>Moves counts every letter change, also ones you undo. Undo itself is free.</li><li>"Best possible" is the fewest moves; ★★★ = you matched it, ★★ = up to 2 more.</li><li>When you finish you can see a shortest ladder.</li><li><b>Hint</b> lights the next letter to change on a shortest ladder. It's not a move, but a hinted ladder gets at most ★★.</li></ul>
     <h4>Puzzles</h4><p><b>Daily:</b> the same pair for everyone today. <b>Easy / Medium / Hard:</b> 4, 5 or 6–7 moves at best. <b>Yours:</b> type two words; the game checks they're real and joined.</p>
     <h4>Together</h4><p>Two players share one ladder and one move count, taking turns: on one phone, or online on two.</p>`);
 }
@@ -375,6 +400,7 @@ document.addEventListener("click", (e) => {
   else if (a === "netleave") netLeave();
   else if (a === "netstart") { NET.room.start().then((r) => { if (!r.ok) toast(r.message); }); }
   else if (a === "undo") undo();
+  else if (a === "hint") hint();
   else if (a === "path") { showPath = true; renderGame(); }
   else if (a === "again") nextPuzzle();
   else if (a === "quit") quitLocal();
@@ -409,7 +435,7 @@ function boot() {
       modes: { solo: { name: "1 player" }, friends: { name: "2 players" }, online: { name: "Online" } },
       achievements: [
         { id: "first", title: "First climb", desc: "Finish a ladder", test: (c) => c.stats.games >= 1 },
-        { id: "perfect", title: "Shortest way", desc: "Finish in the fewest moves possible", test: (c) => !!c.last && c.last.extra.moves <= c.last.extra.best },
+        { id: "perfect", title: "Shortest way", desc: "Finish in the fewest moves possible", test: (c) => !!c.last && c.last.extra.moves <= c.last.extra.best && !c.last.extra.hints },
         { id: "hard", title: "Long ladder", desc: "Finish a Hard puzzle", test: (c) => !!c.last && c.last.extra.level === "hard" },
       ],
     });

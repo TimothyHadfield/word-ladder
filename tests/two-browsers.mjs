@@ -44,6 +44,9 @@ try {
   await waitLadder(H, "cold>cord>card");
   await H.page.waitForFunction(() => /Your turn/.test(document.querySelector(".phase").textContent));
   await shot(F, "2-playing");
+  await H.page.click("[data-act=hint]");
+  await F.page.waitForFunction(() => /Hint: try [A-Z]{4}/.test(document.querySelector(".say-err").textContent), null, { timeout: 30000 });
+  ok(/Hint: try [A-Z]{4}/.test(await H.page.textContent(".say-err")), "a hint on one phone shows on both: " + (await F.page.textContent(".say-err")));
   await tap(H, 0, "w");
   await waitLadder(F, "cold>cord>card>ward");
   await F.page.waitForFunction(() => /Your turn/.test(document.querySelector(".phase").textContent));

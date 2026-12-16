@@ -130,4 +130,14 @@ export function localDay(d = new Date()) {
 }
 
 // Stars against the fewest possible: 3 = best possible, 2 = up to 2 more, 1 = finished.
+// Daily streak: how many days in a row (local "YYYY-MM-DD" days) end today, or yesterday when today
+// isn't played yet (the streak is still alive until today ends).
+export function dailyStreak(days, today) {
+  const done = new Set(days || []);
+  const prev = (day) => { const [y, m, d] = day.split("-").map(Number); return localDay(new Date(y, m - 1, d - 1, 12)); };
+  let day = done.has(today) ? today : prev(today), n = 0;
+  while (done.has(day)) { n++; day = prev(day); }
+  return n;
+}
+
 export const stars = (moves, best) => (moves <= best ? 3 : moves <= best + 2 ? 2 : 1);
