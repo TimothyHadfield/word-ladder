@@ -1,0 +1,10 @@
+{
+  "repo": "word-ladder",
+  "ready": "!!(window.WordLadder && document.querySelector('#v-play [data-act=local], #v-play .game'))",
+  "play": [
+    "(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)), q = (s) => document.querySelector(s); if (!window.WordLadder.L) { q('#v-play [data-act=local]').click(); await w(200); } const s = window.WordLadder.L.s; window.__t = s.moves; const path = s.path; const cur = s.ladder[s.ladder.length - 1].w; if (cur !== path[0]) return; const nx = path[1], i = [...nx].findIndex((c, k) => c !== cur[k]); q('[data-slot=\"' + i + '\"]').click(); await w(50); q('[data-key=\"' + nx[i] + '\"]').click(); })()"
+  ],
+  "played": "(() => { const L = window.WordLadder.L; return !!(L && L.s.moves > window.__t); })()",
+  "safe": "(() => { document.querySelector('#tabs [data-tab=settings]').click(); const b = document.querySelector('#v-settings [data-act=quit]'); if (b) b.click(); })()",
+  "debug": "JSON.stringify((() => { const L = window.WordLadder.L; return L ? { moves: L.s.moves, ladder: L.s.ladder.map((r) => r.w), path: L.s.path } : null; })())"
+}

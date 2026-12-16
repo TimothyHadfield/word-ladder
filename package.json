@@ -1,0 +1,1 @@
+{ "name": "word-ladder", "private": true, "type": "module", "scripts": { "test": "node --test tests/ladder.test.mjs tests/game.test.mjs", "pwa": "node tools/pwa-check.mjs" } }
