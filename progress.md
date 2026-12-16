@@ -16,7 +16,13 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-lad
 - **Build 3 polish**: (1) **Hint** key (replaced the keyboard's duplicate "?"): action `{t:"hint"}` stores `hint {from, w}` = the next word on a shortest ladder, `hints` counts once per word; not a move, keeps the turn; cleared by a move or undo; online both phones see it. A hinted ladder gets at most 2 stars (`starsOf` in app.mjs) and the result says "· 1 hint"; "Shortest way" needs no hints. (2) **Finish cascade**: the whole ladder turns green row by row, then the stars pop in one at a time (only on a live win, ~3 s window). (3) **Daily streak** (`dailyStreak` in ladder.mjs, from the `wordladder:daily` days): "· N-day streak" on home, "Daily streak: N days" on a Daily result; alive until today ends.
 - Game log (`_profile`, game id `word-ladder`, co-op `par: false`, score = moves, low is good, Daily marked), 3 achievements, PWA kit (offline, update pill), sound kit. House look from Same Word / Yacht.
 
-## Checks run (2026-12-16)
+## Checks run (2026-12-16, polish pass, build 3)
+- `npm test` 14/14 (new: hint and daily streak, both seen failing first). `node tools/mutation-check.mjs` 26/26 (it now strips CRLF first).
+- `node tests/local-ui.mjs` all ok at WebKit 393x659 + Chromium 1280x800 (Hint lights slot 1 + the H key "try HATE", not a move, keeps the turn; cascade on a fresh finish; "You: 3 · Best possible: 3 · 1 hint" with 2 stars; home "2-day streak"; no page scroll).
+- LIVE: `tests/two-browsers.mjs` all ok (a hint on one phone shows on both), `tools/pwa-check.mjs` 18/18, Settings shows "Build 3", live Daily hint "try GIST" fits with no scroll, no console errors.
+- Screenshots looked at: hint, cascade mid and settled, streak home, laptop result.
+
+## Checks run (2026-12-16, first build)
 - `npm test`: 12 pass (hand-checked ladders COLD-CORD-CARD-WARD-WARM 4, LOVE-LAVE-LATE-HATE 3, LEAD-LOAD-GOAD-GOLD 3 (each equals the letters that differ, so also the least possible), Carroll's HEAD-...-TAIL 5 with every 4-step order checked; BFS vs an independent plain search on 30 random pairs; ENVY has no neighbour -> no ladder; generator 8 pairs per level checked against the plain search; Daily pinned for 2026-12-16 = GIFT -> HOPE, 5; game turns, undo, win, next puzzle, computer seats).
 - `node tools/mutation-check.mjs`: 26 of 26 rule breaks caught (each test seen failing against broken code; one miss, "one-letter check ignores length", got a test and was then caught).
 - `node tests/local-ui.mjs <url>`: all ok (WebKit 393x659 and Chromium 1280x800, local server): typed-pair checks, COLD->WARM with a refused XARD, undo, You 5 / best 4 / 2 stars, path, game log, reload not counted twice, Next puzzle, 2 players turns + dots, laptop typing/arrows/Backspace, no page scroll on home, game and result.
