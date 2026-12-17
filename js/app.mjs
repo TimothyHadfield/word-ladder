@@ -241,11 +241,11 @@ function renderHome() {
     ${segHTML("level", [["daily", "Daily"], ["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"], ["custom", "Yours"]], lv)}
     ${pair}
     <div class="check" id="check">${checkLine()}</div>
-    <div class="lbl-row"><span class="label">Players</span></div>
+    <div class="lbl-row"><span class="label">Together: one phone</span></div>
     ${segHTML("players", [["1", "1 player"], ["2", "2 together"]], String(settings.players))}
     ${names}
     <button class="btn big primary" data-act="local">Start<span class="sub">${two ? "take turns on this phone" : "on this phone"}</span></button>
-    <button class="btn big warm" data-act="online">Online<span class="sub">together on two phones</span></button>
+    <button class="btn big warm" data-act="online">Online: your own phones<span class="sub">apart or in the same room</span></button>
     ${err ? `<p class="bad small" style="text-align:center;margin:0">${esc(err)}</p>` : ""}
     <div class="links"><button class="btn small ghost" data-act="rules">How to play</button><button class="btn small ghost pf-open" data-act="stats">${Profile ? Profile.avatarSVG(Profile.avatar, 22) : ""}My stats</button></div>
   </div>`;
