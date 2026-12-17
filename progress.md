@@ -1,7 +1,9 @@
 # Word Ladder: progress
 
 ## START HERE
-Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-ladder-brief-2026-12-16.md` (+ the 12-15 wave brief). Polished the same night from `manager-data/briefs/minigames-polish-brief-2026-12-16.md` (review: `docs/review-2026-12-16.md`). **Live, build 3** (Settings shows "Build 3").
+Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-ladder-brief-2026-12-16.md` (+ the 12-15 wave brief). Polished the same night from `manager-data/briefs/minigames-polish-brief-2026-12-16.md` (review: `docs/review-2026-12-16.md`). **Live, build 4** (Settings shows "Build 4"; commit `027e951`, in person + remote pass, brief `manager-data/briefs/minigames-inperson-remote-brief-2026-12-16.md`).
+- **Build 4:** home wording shared by all 8 mini games: the players section label is now **"Together: one phone"** (was "Players"; seg "1 player / 2 together" unchanged) and the Online button reads **"Online: your own phones"** (note "apart or in the same room"). Order unchanged (Puzzle, then the one-phone section and Start, then Online), because the puzzle picked on top is also the online room's puzzle. Remote checked: online co-op is all on screen (moves, hints), so no game change.
+- Checks build 4: `npm test` 14/14, `tests/local-ui.mjs` all ok locally (393 WebKit + 1280 Chromium); LIVE `tests/two-browsers.mjs` all ok (15).
 
 - Live: https://timothyhadfield.github.io/word-ladder/ (repo TimothyHadfield/word-ladder, Pages from main / root)
 - Tim's words: `direction.md`. File map and rules: `CLAUDE.md`. Word list sources and licences: `README.md`.

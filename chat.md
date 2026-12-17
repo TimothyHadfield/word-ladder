@@ -9,3 +9,6 @@
 ## 2026-12-16 — polish pass (builder)
 - Brief: `manager-data/briefs/minigames-polish-brief-2026-12-16.md` (Tim: "think about what makes the game interesting and fun and try to improve them"). Played it at 393 px first; review in `docs/review-2026-12-16.md`.
 - Build 3: Hint key (next word on a shortest ladder; caps stars at 2), finish cascade (rows green one by one, stars land one at a time), Daily streak. New unit tests (hint, streak) seen failing before the code; local UI test extended.
+
+## 2026-12-16 — in person + remote pass, build 4 (builder, brief `manager-data/briefs/minigames-inperson-remote-brief-2026-12-16.md`)
+- Tim: "make each one supported so that you can play in person well and easily, but also a remot option". Checked both modes: online co-op already needs no talking. Home wording now shared by all 8 mini games ("Together: one phone" label, "Online: your own phones" button). Live 027e951.
