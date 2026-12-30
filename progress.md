@@ -1,6 +1,13 @@
 # Word Ladder: progress
 
 ## START HERE
+**Live now: build 5 (2026-12-30), fixes from a new-user test.** Older build notes follow.
+- **Stale red message:** Start with no words of your own showed a red line that stayed after two good words were typed. Typing now removes it.
+- **Back button** (`js/back.mjs`, the same file in all 8 mini games): the phone's Back closes what is open one layer at a time (rules, My stats, Settings, the Online screen) and asks "Quit this puzzle?" / "Leave the room?" instead of leaving the site. `wireBack()` in app.mjs lists the layers: a new panel needs a line there.
+- Letter tails (g, p, y) on the small button lines are no longer cut.
+- Checks: new `tests/back-ui.mjs` 40 (fails on build 4), `npm test`, mutation, `tests/local-ui.mjs`. Not run: the real-Firestore test; Back in a live room on two real phones.
+- **Tim's calls (plainest built):** the two questions' wording.
+
 Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-ladder-brief-2026-12-16.md` (+ the 12-15 wave brief). Polished the same night from `manager-data/briefs/minigames-polish-brief-2026-12-16.md` (review: `docs/review-2026-12-16.md`). **Live, build 4** (Settings shows "Build 4"; commit `027e951`, in person + remote pass, brief `manager-data/briefs/minigames-inperson-remote-brief-2026-12-16.md`).
 - **Build 4:** home wording shared by all 8 mini games: the players section label is now **"Together: one phone"** (was "Players"; seg "1 player / 2 together" unchanged) and the Online button reads **"Online: your own phones"** (note "apart or in the same room"). Order unchanged (Puzzle, then the one-phone section and Start, then Online), because the puzzle picked on top is also the online room's puzzle. Remote checked: online co-op is all on screen (moves, hints), so no game change.
 - Checks build 4: `npm test` 14/14, `tests/local-ui.mjs` all ok locally (393 WebKit + 1280 Chromium); LIVE `tests/two-browsers.mjs` all ok (15).

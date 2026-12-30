@@ -3,6 +3,7 @@
 // loaded only when someone opens a room or comes back to one.
 import { game } from "./game.mjs";
 import { clean, moveProblem, checkPair, dailyPair, localDay, stars, dailyStreak, LEVEL_NAMES, LEN } from "./ladder.mjs";
+import { backButton, panels, askHTML } from "./back.mjs";
 
 const FX = window.FX, Profile = window.Profile;
 const ONLINE_URL = "./online.js?v=9e5f984d";   // node _online/tools/stamp.mjs
@@ -246,7 +247,7 @@ function renderHome() {
     ${names}
     <button class="btn big primary" data-act="local">Start<span class="sub">${two ? "take turns on this phone" : "on this phone"}</span></button>
     <button class="btn big warm" data-act="online">Online: your own phones<span class="sub">apart or in the same room</span></button>
-    ${err ? `<p class="bad small" style="text-align:center;margin:0">${esc(err)}</p>` : ""}
+    ${err ? `<p class="bad small" id="homeErr" style="text-align:center;margin:0">${esc(err)}</p>` : ""}
     <div class="links"><button class="btn small ghost" data-act="rules">How to play</button><button class="btn small ghost pf-open" data-act="stats">${Profile ? Profile.avatarSVG(Profile.avatar, 22) : ""}My stats</button></div>
   </div>`;
 }
@@ -412,6 +413,7 @@ document.addEventListener("input", (e) => {
     if (UP(val) !== e.target.value) e.target.value = UP(val);
     settings[e.target.id] = val; saveSettings(); err = "";
     const c = $("#check"); if (c) c.innerHTML = checkLine();
+    const old = $("#homeErr"); if (old) old.remove();
   }
 });
 document.addEventListener("keydown", (e) => {
@@ -425,6 +427,20 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "ArrowRight") { e.preventDefault(); sel = (sel + 1) % LEN; renderGame(); }
   else if (e.key === "Backspace") { e.preventDefault(); undo(); }
 });
+
+// ------------------------------------------------------------------ the phone's Back button
+function askLeave() {
+  if (netOn()) openSheet(askHTML("Leave the room?", "Leave", "netleave"));
+  else if (L.s.won) quitLocal();
+  else openSheet(askHTML("Quit this puzzle?", "Quit", "quit"));
+}
+function wireBack() {
+  backButton([
+    ...panels({ Profile, closeSheet, tab: () => tab, setTab }),
+    [() => L || netOn(), askLeave],
+    [() => !L && !netOn() && home !== "home", () => { home = "home"; renderPlay(); }],
+  ]);
+}
 
 // ------------------------------------------------------------------ boot
 function boot() {
@@ -444,7 +460,7 @@ function boot() {
   if (saved && saved.s && saved.s.v === 1 && Array.isArray(saved.s.ladder)) { L = saved; sel = firstWrong(current(L.s), L.s.goal); if (L.s.won) lastWon = "l:" + L.gid + ":" + L.s.gameNo; }
   else store.del("wordladder:game");
   if (Profile) { try { Profile.settle(!!L, "g"); } catch (e) { /* ignore */ } }
-  setTab("play");
+  setTab("play"); wireBack();
   // back into the room after a reload (loads the kit only if this browser was in one)
   try { if (localStorage.getItem("online.word-ladder")) loadNet().then((o) => o.resume()).catch(() => {}); } catch (e) { /* no storage */ }
   if (window.PWA) PWA.safeToReload = () => !netOn() && !$(".sheet-back") && (!L || L.s.won) && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("input"));

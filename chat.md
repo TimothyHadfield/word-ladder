@@ -12,3 +12,6 @@
 
 ## 2026-12-16 — in person + remote pass, build 4 (builder, brief `manager-data/briefs/minigames-inperson-remote-brief-2026-12-16.md`)
 - Tim: "make each one supported so that you can play in person well and easily, but also a remot option". Checked both modes: online co-op already needs no talking. Home wording now shared by all 8 mini games ("Together: one phone" label, "Online: your own phones" button). Live 027e951.
+
+## 2026-12-30 — new-user fixes, build 5 (builder, manager's brief)
+- Asked: the red message that stayed after good words were typed, Back left the site. Both fixed; `js/back.mjs` and `tests/back-ui.mjs` are the same files in all 8 mini games.
