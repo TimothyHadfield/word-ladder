@@ -191,3 +191,11 @@ nav.tabs .brand { display: none; }
 .pchip i { font-style: normal; width: 9px; height: 9px; border-radius: 50%; background: #3a4258; flex: none; }
 .pchip.me { border-color: var(--accent-warm); }
 @media (min-width: 900px) { .sheet-back { align-items: center; } .bsheet { border-radius: 16px; max-width: 460px; } }
+/* the game's icon at the top left: opens the menu of all games (on a laptop the tab bar has it) */
+.hub { position: relative; flex: none; display: block; width: 26px; height: 26px; }
+.hub img, .hero .hub img { display: block; width: 26px; height: 26px; border-radius: 6px; }
+.hub::after { content: ""; position: absolute; inset: -8px -10px -8px -8px; }
+.hero { position: relative; } .hero .hub { position: absolute; left: 0; top: 50%; margin-top: -13px; }
+@media (max-width: 899px) { .hero > img { display: none; } }
+@media (min-width: 900px) { .hub { display: none; } }
+@media (max-width: 380px) { .topbar { gap: 5px; } .topbar .phase { font-size: 13px; } .topbar .need { padding: 3px 6px; } }

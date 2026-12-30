@@ -237,7 +237,7 @@ function renderHome() {
       <span class="arrow">→</span><input class="txt" id="to" maxlength="${LEN}" placeholder="To" value="${esc(UP(settings.to))}" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Goal word"></div>` : "";
   const names = two ? `<div class="names">${[0, 1].map((i) => `<input class="txt" data-name="${i}" maxlength="12" placeholder="Player ${i + 1}" value="${esc(settings.names[i] || "")}" aria-label="Name of player ${i + 1}">`).join("")}</div>` : "";
   $("#v-play").innerHTML = `<div class="setup">
-    <div class="hero"><img src="icon.svg" alt=""><h1>Word Ladder</h1></div>
+    <div class="hero"><a class="hub" href="../" aria-label="All games"><img src="icon.svg" alt=""></a><img src="icon.svg" alt=""><h1>Word Ladder</h1></div>
     <div class="lbl-row"><span class="label">Puzzle</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
     ${segHTML("level", [["daily", "Daily"], ["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"], ["custom", "Yours"]], lv)}
     ${pair}
@@ -279,7 +279,7 @@ function renderOnlineHome() {
       ${NET.msg ? `<p class="bad small" style="text-align:center">${esc(NET.msg)}</p>` : ""}
       <button class="btn small ghost" data-act="home">Back</button>`;
   }
-  $("#v-play").innerHTML = `<div class="setup"><div class="hero"><img src="icon.svg" alt=""><h1>Word Ladder</h1></div>${body}</div>`;
+  $("#v-play").innerHTML = `<div class="setup"><div class="hero"><a class="hub" href="../" aria-label="All games"><img src="icon.svg" alt=""></a><img src="icon.svg" alt=""><h1>Word Ladder</h1></div>${body}</div>`;
   if ($("#netCode")) wireFind();
 }
 
@@ -327,7 +327,7 @@ function renderGame(fresh) {
       <div class="kb${mine ? "" : " off"}">${KEYS.map((row, r) => `<div class="kr">${r === 2 ? `<button class="key wide" data-act="undo" ${p.ladder.length < 2 ? "disabled" : ""}>Undo</button>` : ""}${[...row].map((ch) => `<button class="key${h && ch === hCh && sel === hAt ? " hint" : ""}" data-key="${ch}" ${ch === cur[sel] ? "disabled" : ""}>${ch}</button>`).join("")}${r === 2 ? `<button class="key wide" data-act="hint" aria-label="Hint: show the next word">Hint</button>` : ""}</div>`).join("")}</div>`;
   }
   $("#v-play").innerHTML = `<div class="game">
-    <div class="topbar"><span class="rnd">Moves<b>${p.moves}</b></span><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<span class="need" title="The fewest moves possible">Best ${p.best}</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
+    <div class="topbar"><a class="hub" href="../" aria-label="All games"><img src="icon.svg" alt=""></a><span class="rnd">Moves<b>${p.moves}</b></span><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<span class="need" title="The fewest moves possible">Best ${p.best}</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
     <div class="ladder${fresh2 ? " cascade" : ""}" id="ladder">${ladderHTML(p, two, fresh, fresh2)}</div>
     <div class="controls">${controls}</div>
   </div>`;
