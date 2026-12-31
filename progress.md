@@ -47,7 +47,7 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-lad
 ## NOT verified
 - A real iPhone (only Safari's engine headless).
 - Kits of 2026-12-31: checked in WebKit and Chromium on the emulators only, not on the live database.
-- Known fault in the shared `online.js` (measured 2026-12-31, old and new version alike): the host's page goes away within 20 s of the friend's word (in Safari's engine only without internet, in Chrome also on a plain reload), comes back, and both screens say it is the other's turn for about 45 s, until the friend's page takes over as host. A kit fix is planned; not Word Ladder's to fix.
+- Known fault in the shared `online.js` (measured 2026-12-31, old and new version alike): the host's page goes away within 20 s of the friend's word (a reload, or the internet drops; every time in Chrome, some of the times in Safari's engine), comes back, and both screens say it is the other's turn for about 45 s, until the friend's page takes over as host. A kit fix is planned; not Word Ladder's to fix.
 - Online records are keyed by room code + game number (seen in the code, not tried): 2-digit codes come back, so a later room with the same code could be taken for the earlier one.
 - Online: a player leaving mid-game (their seat passes its turns; unit-tested only), host hand-over.
 - Whether every word people expect is accepted (ENABLE + 2of12 is a Scrabble-style list: no proper nouns, few brand-new words).
