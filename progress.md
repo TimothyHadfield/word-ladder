@@ -1,7 +1,9 @@
 # Word Ladder: progress
 
 ## START HERE
-**Live now: build 5 (2026-12-30), fixes from a new-user test.** Older build notes follow.
+**2026-12-31, build 13 (kit pilot):** profile 2.5.2, online.js ff38d24e, fx 1.0.4. A join you left says nothing; a table just left never comes back on the screen (`NET.leaving`, read in the "change" handler). Leaving with internet gives the seat up; the same seat comes back only if the goodbye was never read. Checks: `Code Projects/manager-data/briefs/kit-browser-check.mjs` (how to run: `kit-rollout-2026-12-31.md` beside it).
+
+**Build 5 (2026-12-30), fixes from a new-user test.** Older build notes follow.
 - **Stale red message:** Start with no words of your own showed a red line that stayed after two good words were typed. Typing now removes it.
 - **Back button** (`js/back.mjs`, the same file in all 8 mini games): the phone's Back closes what is open one layer at a time (rules, My stats, Settings, the Online screen) and asks "Quit this puzzle?" / "Leave the room?" instead of leaving the site. `wireBack()` in app.mjs lists the layers: a new panel needs a line there.
 - Letter tails (g, p, y) on the small button lines are no longer cut.
@@ -23,6 +25,7 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-lad
 - **Players**: 1 player; 2 together on one phone (take turns, shared ladder and move count, a coloured dot per row shows who moved); **online co-op** with the `_online` kit (gameId `word-ladder`, 2 seats, "Find players" + 2-digit codes, turn timeout off). Host picks the puzzle before making the room; the lobby shows it.
 - **Table**: ladder (each row, the changed letter marked amber, the goal row dashed with matching letters green), the current word as 4 big slots (tap one, then a key; the first letter that differs from the goal is pre-selected), on-screen keyboard with Undo; laptop: type letters, arrows pick the slot, Backspace undoes. A refused move shakes and says why ("XARD isn't in the word list."). Finish: "You: 6 · Best possible: 4", stars, "Show a shortest path", Next puzzle (same size; Daily and typed pairs go on with Medium) / Done.
 - **Build 3 polish**: (1) **Hint** key (replaced the keyboard's duplicate "?"): action `{t:"hint"}` stores `hint {from, w}` = the next word on a shortest ladder, `hints` counts once per word; not a move, keeps the turn; cleared by a move or undo; online both phones see it. A hinted ladder gets at most 2 stars (`starsOf` in app.mjs) and the result says "· 1 hint"; "Shortest way" needs no hints. (2) **Finish cascade**: the whole ladder turns green row by row, then the stars pop in one at a time (only on a live win, ~3 s window). (3) **Daily streak** (`dailyStreak` in ladder.mjs, from the `wordladder:daily` days): "· N-day streak" on home, "Daily streak: N days" on a Daily result; alive until today ends.
+- **2026-12-31: profile kit 2.5.2, `online.js` ff38d24e, fx 1.0.4** (build 13), copied unchanged. In `js/app.mjs`: `r.left` = say nothing; `NET.leaving` = ignore pictures of the room being left.
 - **2026-12-30: profile kit 2.4.2 + shared `online.js` a77165e1** (build 8): the phone's Back closes My stats and Rules, and My stats no longer lists the same average twice. `js/profile.js` and `css/profile.css` copied unchanged; friend-match parts stay off here.
 - **2026-12-30: game-pwa kit 1.5.0** (build 6): the "New version" check no longer fires on a deploy that didn't happen. A newer server date is only a hint now; the live files must really differ (`js/pwa.js`, `sw.js`, `tools/pwa-check.mjs` copied unchanged).
 - Game log (`_profile`, game id `word-ladder`, co-op `par: false`, score = moves, low is good, Daily marked), 3 achievements, PWA kit (offline, update pill), sound kit. House look from Same Word / Yacht.
@@ -43,6 +46,9 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-lad
 
 ## NOT verified
 - A real iPhone (only Safari's engine headless).
+- Kits of 2026-12-31: checked in WebKit and Chromium on the emulators only, not on the live database.
+- Known fault in the shared `online.js` (measured 2026-12-31, old and new version alike): the host's page goes away within 20 s of the friend's word (in Safari's engine only without internet, in Chrome also on a plain reload), comes back, and both screens say it is the other's turn for about 45 s, until the friend's page takes over as host. A kit fix is planned; not Word Ladder's to fix.
+- Online records are keyed by room code + game number (seen in the code, not tried): 2-digit codes come back, so a later room with the same code could be taken for the earlier one.
 - Online: a player leaving mid-game (their seat passes its turns; unit-tested only), host hand-over.
 - Whether every word people expect is accepted (ENABLE + 2of12 is a Scrabble-style list: no proper nouns, few brand-new words).
 
@@ -66,6 +72,7 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/word-lad
 - Changing the word lists or the generator changes every date's Daily: the pinned Daily test will fail on purpose; update it knowingly.
 
 ## Traps
+- Copy shared kits with `node "Code Projects/manager-data/briefs/kit-copy.mjs" <this folder>`, never `Copy-Item`: a kit's folder on this laptop can have Windows line endings.
 - The parent folder is not a repo: run git only inside `Word_Ladder` (or its worktree).
 - `tests/two-browsers.mjs` uses the real shared Firestore (a throwaway room, left at the end, swept by the kit's expiry). Don't loop it.
 - Port 8765 on this laptop is used by another project's local server; the tests default to 8931.

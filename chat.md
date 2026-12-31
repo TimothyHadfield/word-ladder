@@ -15,3 +15,9 @@
 
 ## 2026-12-30 — new-user fixes, build 5 (builder, manager's brief)
 - Asked: the red message that stayed after good words were typed, Back left the site. Both fixed; `js/back.mjs` and `tests/back-ui.mjs` are the same files in all 8 mini games.
+
+## 2026-12-31 — kit pilot, build 13 (builder `kit-pilot`)
+- **Asked (manager, from the code review Tim ordered):** profile 2.5.2, online.js ff38d24e, fx 1.0.4 in three pilot games, proven in real browsers before going live.
+- **Built:** the kits; no message after leaving a join; a table just left can't come back on the screen (`NET.leaving`).
+- **Verified:** `kit-browser-check.mjs` checks 1 to 8, WebKit and Chromium on the emulators: a finished game counts once (reload, second device), leaving and coming back, reload offline, a host who is away, old and new version in one room, an old record unchanged after the update, screenshots 393 and 1440. The live version failed the offline reload, the away host and the backup check. A forced last picture after leaving brings the table back without the new guard and not with it. `npm test` 14/14.
+- **Found, not new:** when the host's page goes away within 20 s of the friend's word, both screens wait for each other for about 45 s (check 10; the old version does the same). It is the shared `online.js`; reported to the manager.
