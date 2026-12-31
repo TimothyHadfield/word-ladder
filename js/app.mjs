@@ -84,6 +84,7 @@ function loadNet() {
   return NET.loading;
 }
 function onSnap(s) {
+  if (NET.leaving && s.code === NET.leaving && !["none", "closed", "left"].includes(s.status)) return;   // a last picture of the table I just left
   const was = NET.snap; NET.snap = s;
   if (["none", "closed", "left"].includes(s.status)) {
     if (s.status === "closed" && Profile) { try { Profile.cancel("online"); } catch (e) { /* ignore */ } }
@@ -128,8 +129,8 @@ async function netAct(a) {
 }
 function netLeave() {
   if (Profile && netPlaying() && !NET.snap.pub.won) { try { Profile.abandon("online"); } catch (e) { /* ignore */ } }
-  const r = NET.room; NET.snap = null; home = "home";
-  if (r) r.leave();
+  const r = NET.room, code = NET.leaving = (NET.snap && NET.snap.code) || null; NET.snap = null; home = "home";
+  if (r) r.leave().catch(() => {}).then(() => { if (NET.leaving === code) NET.leaving = null; });
   closeSheet(); setTab("play");
 }
 
