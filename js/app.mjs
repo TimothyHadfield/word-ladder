@@ -109,7 +109,7 @@ async function netGo(kind) {
       : await o.joinRoom(code, name);
   } catch (e) { r = { ok: false, message: "Online play couldn't load. Check your internet and try again." }; }
   NET.busy = false;
-  if (!r.ok) NET.msg = r.message || "That didn't work. Try again.";
+  if (!r.ok && !r.left) NET.msg = r.message || "That didn't work. Try again.";   // left = went away before the host answered
   renderPlay();
 }
 // "Find players" (shared kit): lists rooms waiting for players; a tap types the code and presses Join.
