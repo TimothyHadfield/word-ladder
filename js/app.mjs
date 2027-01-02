@@ -83,6 +83,15 @@ function loadNet() {
   }).catch((e) => { NET.loading = null; throw e; });
   return NET.loading;
 }
+// A browser makes a click only when press and release land on the same button. News from the room redraws the screen,
+// so news that lands between the two would take the button away and lose the tap: that redraw waits for the finger.
+// (tests/start-tap.mjs)
+const PRESS = { down: false, timer: 0, wait: null };
+const afterTap = (fn) => { if (PRESS.down) PRESS.wait = fn; else fn(); };
+const pressEnds = (ms) => { clearTimeout(PRESS.timer); PRESS.timer = setTimeout(() => { const fn = PRESS.wait; PRESS.down = false; PRESS.wait = null; if (fn) fn(); }, ms); };
+window.addEventListener("pointerdown", (e) => { if (e.isPrimary && !e.button && e.target.closest("button")) { PRESS.down = true; pressEnds(3000); } }, true);   // a resting finger: 3 s at most
+window.addEventListener("pointerup", () => { if (PRESS.down) pressEnds(400); }, true);   // the click comes within this, or not at all
+for (const t of ["pointercancel", "click"]) window.addEventListener(t, () => { if (PRESS.down) pressEnds(0); }, true);
 function onSnap(s) {
   if (NET.leaving && s.code === NET.leaving && !["none", "closed", "left"].includes(s.status)) return;   // a last picture of the table I just left
   const was = NET.snap; NET.snap = s;
@@ -91,7 +100,7 @@ function onSnap(s) {
     if (was && was.status !== s.status && (was.status === "playing" || was.status === "lobby")) toast(s.status === "closed" ? "The room was closed." : "You left the room.");
     NET.snap = null; home = "home";
   }
-  if (tab === "play") renderPlay(); else if (tab === "settings") renderSettings();
+  afterTap(() => { if (tab === "play") renderPlay(); else if (tab === "settings") renderSettings(); });
 }
 async function netGo(kind) {
   if (NET.busy) return;
@@ -400,7 +409,9 @@ document.addEventListener("click", (e) => {
   else if (a === "netcreate") netGo("create");
   else if (a === "netjoin") netGo("join");
   else if (a === "netleave") netLeave();
-  else if (a === "netstart") { NET.room.start().then((r) => { if (!r.ok) toast(r.message); }); }
+  else if (a === "netstart") { if (!NET.snap || NET.snap.seats.filter((q) => q.kind === "human").length < 2) return;   // the friend left under the finger
+    NET.room.start().then((r) => { if (!r.ok) toast(r.message); });
+  }
   else if (a === "undo") undo();
   else if (a === "hint") hint();
   else if (a === "path") { showPath = true; renderGame(); }

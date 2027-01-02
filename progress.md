@@ -1,6 +1,8 @@
 # Word Ladder: progress
 
 ## START HERE
+**2027-01-01, build 15, lost taps:** a tap on Start did nothing when news from the room redrew the lobby between press and release (the button that was pressed was gone, so the browser made no click). That redraw now waits until the finger is up (`afterTap` / `PRESS` in app.mjs, used in `onSnap`; 3 s at most). It covers the online table's buttons too. Check: `node tests/start-tap.mjs --engine webkit|chromium` (no internet; `--ref <commit>` runs it on older code). Any new redraw that comes from the room, not from a tap, goes through `afterTap`.
+
 **2026-12-31, build 13 (kit pilot):** profile 2.5.2, online.js ff38d24e, fx 1.0.4. A join you left says nothing; a table just left never comes back on the screen (`NET.leaving`, read in the "change" handler). Leaving with internet gives the seat up; the same seat comes back only if the goodbye was never read. Checks: `Code Projects/manager-data/briefs/kit-browser-check.mjs` (how to run: `kit-rollout-2026-12-31.md` beside it).
 
 **Build 5 (2026-12-30), fixes from a new-user test.** Older build notes follow.
